@@ -7,6 +7,7 @@ interface Glitch {
   vy: number;
   size: number;
   color: string;
+  integrity: number;
 }
 
 interface Particle {
@@ -26,6 +27,7 @@ export const useGameLogic = () => {
   const scoreRef = useRef(0);
   const canvasSizeRef = useRef({ width: 0, height: 0 });
   const lastSpawnRef = useRef(0);
+  const startTimeRef = useRef(0);
 
   const init = useCallback((width: number, height: number) => {
     canvasSizeRef.current = { width, height };
@@ -33,6 +35,7 @@ export const useGameLogic = () => {
     glitchesRef.current = [];
     particlesRef.current = [];
     scoreRef.current = 0;
+    startTimeRef.current = Date.now();
   }, []);
 
   const spawnGlitch = useCallback(() => {
@@ -50,14 +53,19 @@ export const useGameLogic = () => {
     const dx = width / 2 - x;
     const dy = height / 2 - y;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    const speed = 2 + Math.random() * 2 + (scoreRef.current / 500);
+    
+    // Speed increases over time and with score
+    const elapsedSeconds = (Date.now() - startTimeRef.current) / 1000;
+    const timeMultiplier = 1 + (elapsedSeconds / 30); // Increases by 1 every 30 seconds
+    const speed = (2 + Math.random() * 2 + (scoreRef.current / 500)) * timeMultiplier * 0.95;
 
     glitchesRef.current.push({
       x, y,
       vx: (dx / dist) * speed,
       vy: (dy / dist) * speed,
       size: 5 + Math.random() * 10,
-      color: Math.random() > 0.5 ? '#ff00ff' : '#00f3ff'
+      color: Math.random() > 0.5 ? '#ff00ff' : '#00f3ff',
+      integrity: 3
     });
   }, []);
 
@@ -90,15 +98,35 @@ export const useGameLogic = () => {
       g.x += g.vx;
       g.y += g.vy;
 
-      // Shield collision
+      // Shield collision (Reduced size)
       const dxMouse = g.x - mouseRef.current.x;
       const dyMouse = g.y - mouseRef.current.y;
       const distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
       
-      if (distMouse < 50) {
+      if (distMouse < 35) {
         createParticles(g.x, g.y, '#00f3ff');
-        scoreRef.current += 10;
-        return false;
+        scoreRef.current += 1;
+        g.integrity -= 1;
+        
+        if (g.integrity <= 0) {
+          return false;
+        }
+
+        // Bounce logic
+        const dx = g.x - mouseRef.current.x;
+        const dy = g.y - mouseRef.current.y;
+        const mag = Math.sqrt(dx * dx + dy * dy);
+        
+        if (mag > 0) {
+          const speed = Math.sqrt(g.vx * g.vx + g.vy * g.vy);
+          g.vx = (dx / mag) * speed;
+          g.vy = (dy / mag) * speed;
+          
+          // Move out of shield to prevent double collision
+          g.x = mouseRef.current.x + (dx / mag) * 36;
+          g.y = mouseRef.current.y + (dy / mag) * 36;
+        }
+        return true;
       }
 
       // Core collision
@@ -148,9 +176,9 @@ export const useGameLogic = () => {
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    // Draw Shield (Deflector)
+    // Draw Shield (Deflector) - Reduced size
     ctx.beginPath();
-    ctx.arc(mouseRef.current.x, mouseRef.current.y, 40, 0, Math.PI * 2);
+    ctx.arc(mouseRef.current.x, mouseRef.current.y, 25, 0, Math.PI * 2);
     ctx.strokeStyle = '#00f3ff';
     ctx.lineWidth = 3;
     ctx.stroke();

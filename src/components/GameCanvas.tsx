@@ -10,23 +10,41 @@ interface GameCanvasProps {
 const GameCanvas: React.FC<GameCanvasProps> = ({ isActive, onGameOver, updateScore }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { init, update, render, handleMouseMove } = useGameLogic();
+  const initializedRef = useRef(false);
 
+  // Handle Resize and Initial Init
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Set canvas size
     const resize = () => {
       canvas.width = canvas.parentElement?.clientWidth || 800;
       canvas.height = canvas.parentElement?.clientHeight || 800;
       init(canvas.width, canvas.height);
+      initializedRef.current = true;
     };
 
     window.addEventListener('resize', resize);
-    resize();
+    if (!initializedRef.current) {
+      resize();
+    }
+
+    return () => window.removeEventListener('resize', resize);
+  }, [init]);
+
+  // Handle Game Logic Reset when isActive becomes true after game over or start
+  useEffect(() => {
+    if (isActive && canvasRef.current) {
+      init(canvasRef.current.width, canvasRef.current.height);
+    }
+  }, [isActive, init]);
+
+  // Game Loop
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
     let animationFrameId: number;
 
@@ -45,11 +63,8 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ isActive, onGameOver, updateSco
 
     animationFrameId = requestAnimationFrame(gameLoop);
 
-    return () => {
-      window.removeEventListener('resize', resize);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, [isActive, onGameOver, updateScore, init, update, render]);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [isActive, update, render, onGameOver, updateScore]);
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!canvasRef.current) return;

@@ -1,73 +1,33 @@
-# React + TypeScript + Vite
+# Neural Nexus - Gemini CLI Test Project
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is a test project for me to see what I can do with **Gemini CLI**. It's a fast-paced survival game where you protect a central core from incoming "glitches" using a mouse-controlled shield.
 
-Currently, two official plugins are available:
+## Project Purpose
+This repository serves as a playground to evaluate the capabilities of Gemini CLI in:
+- Understanding and modifying existing React/TypeScript codebases.
+- Implementing game logic and visual enhancements.
+- Automating documentation and project setup tasks.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## How to Start the Game
 
-## React Compiler
+To run the game locally in your browser, follow these steps:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. **Install Dependencies** (if you haven't already):
+   ```bash
+   npm install
+   ```
 
-## Expanding the ESLint configuration
+2. **Start the Development Server**:
+   ```bash
+   npm run dev
+   ```
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+3. **Open in Browser**:
+   Once the server starts, it will provide a local URL (usually `http://localhost:5173`). Open this link in your web browser to play!
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## How to Play
+- **Move your mouse** to control the circular shield.
+- **Deflect glitches** (square orbs) to gain points.
+- **Protect the core** (the central pulsating orb). If glitches hit the core, its integrity decreases.
+- The game ends when the core's integrity reaches zero.
+- **Tip**: Orbs speed up over time, so stay alert!

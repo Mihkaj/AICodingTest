@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import GameCanvas from './components/GameCanvas';
 import './styles/App.css';
 
@@ -12,13 +12,17 @@ const App: React.FC = () => {
     setScore(0);
   };
 
-  const handleGameOver = (finalScore: number) => {
+  const handleGameOver = useCallback((finalScore: number) => {
     setGameState('GAMEOVER');
     setScore(finalScore);
     if (finalScore > highScore) {
       setHighScore(finalScore);
     }
-  };
+  }, [highScore]);
+
+  const updateScore = useCallback((s: number) => {
+    setScore(s);
+  }, []);
 
   return (
     <div className="app-container">
@@ -26,7 +30,7 @@ const App: React.FC = () => {
         <GameCanvas 
           isActive={gameState === 'PLAYING'} 
           onGameOver={handleGameOver} 
-          updateScore={(s) => setScore(s)}
+          updateScore={updateScore}
         />
         
         {gameState === 'START' && (
@@ -54,7 +58,7 @@ const App: React.FC = () => {
 
         {gameState === 'PLAYING' && (
           <div className="hud">
-            <div className="score-label">INTEGRITY SCORE: {score}</div>
+            <div className="score-label">ACTIVE SCORE: {score}</div>
           </div>
         )}
       </div>
